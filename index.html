@@ -56,14 +56,14 @@
         <!-- ENCABEZADO CORPORATIVO -->
         <header class="main-header rounded-2xl p-6 sm:px-8 text-white mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-white/15">
             <div class="flex items-center gap-5 flex-wrap">
-                <img id="logo-header" src="Logotipo_DrCarlosAbundis_FondoAzul.jpg" alt="Dr. Carlos Abundis" class="h-20 w-auto rounded-lg object-contain bg-[#143764]" onerror="this.style.display='none'">
+                <img id="logo-header" src="LOGO_DR_CARLOS_ABUNDIS.jpg" alt="Dr. Carlos Abundis" class="h-20 w-auto rounded-lg object-contain bg-[#143764]" onerror="this.style.display='none'">
                 <div>
-                    <h1 class="font-serif-title text-2xl sm:text-3xl font-bold tracking-tight text-white">Cotizador Quirúrgico</h1>
-                    <p class="text-blue-100 text-sm sm:text-base mt-1">Selecciona el perfil del paciente y los procedimientos para generar el presupuesto preliminar en PDF.</p>
+                    <h1 class="futura text-2xl sm:text-3xl font-bold tracking-tight text-white">Cotizador Oficial Dr. Carlos Abundis.</h1>
+                    <p class="text-blue-100 text-sm sm:text-base mt-1">Listado de procedimientos y cotización de presupuesto al paciente.</p>
                 </div>
             </div>
             <div class="bg-white/15 border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-sky-100 whitespace-nowrap">
-                🏥 Hospital Innovare • Zapopan
+                🏥 Ubicación: Hospital Innovare • Zapopan
             </div>
         </header>
 
@@ -218,11 +218,6 @@
                                 <div class="flex justify-between">
                                     <span>Subtotal procedimientos:</span>
                                     <strong id="res-subtotal-proc">$0 MXN</strong>
-                                </div>
-
-                                <div id="box-desc-combinado" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-lg flex justify-between items-center text-xs sm:text-sm">
-                                    <span>🎉 Descuento cirugía combinada (10%):</span>
-                                    <strong id="res-desc-combinado">-$0 MXN</strong>
                                 </div>
 
                                 <div id="box-desc-promo" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-lg flex justify-between items-center text-xs sm:text-sm">
@@ -404,14 +399,13 @@
                 gastosHospFila: "Gastos hospitalarios estimados",
                 sec3: "3. RESUMEN FINANCIERO",
                 subProc: "Subtotal procedimientos:",
-                descComb: "Descuento por cirugía combinada (10%):",
                 descPromo: "Promoción aplicable",
                 promoMontoFijo: "(Monto fijo)",
                 subExtras: "Subtotal adicionales:",
                 gastosHospResumen: "Gastos hospitalarios estimados:",
                 totalRango: "Inversión Total Estimada (Rango)",
                 totalExacto: "Inversión Total Estimada",
-                alertaSeguridad: (hrs) => `NOTA DE SEGURIDAD QUIRÚRGICA: El tiempo estimado es de ${hrs} horas. Por seguridad del paciente, el cirujano podría recomendar dividir el plan en 2 tiempos quirúrgicos.`,
+                alertaSeguridad: (hrs) => `Consideración importante: El tiempo estimado es de ${hrs} horas. Para conocimiento del paciente, el tiempo puede variar 1 hora aproximadamente por la complejidad de procedimientos.`,
                 avisoLegal: () => "AVISO MÉDICO E INFORMATIVO: Los montos mostrados en este documento son estimaciones preliminares y pueden variar de acuerdo con la valoración clínica presencial, complexión del paciente, estudios preoperatorios, selección de hospital, insumos específicos y tipo de anestesia requerida.\nUbicación: Hospital Innovare • Av. Verona 7412, Villa Verona, 45136 Zapopan, Jal. | IG: @dr.carlosabundis",
                 prefijoArchivo: "Cotizacion"
             },
@@ -438,14 +432,13 @@
                 gastosHospFila: "Estimated hospital fees",
                 sec3: "3. FINANCIAL SUMMARY",
                 subProc: "Procedures subtotal:",
-                descComb: "Combined surgery discount (10%):",
                 descPromo: "Promotional discount",
                 promoMontoFijo: "(Fixed amount)",
                 subExtras: "Add-ons subtotal:",
                 gastosHospResumen: "Estimated hospital fees:",
                 totalRango: "Estimated Total Investment (Range)",
                 totalExacto: "Estimated Total Investment",
-                alertaSeguridad: (hrs) => `SURGICAL SAFETY NOTICE: Estimated operating time is ${hrs} hours. For patient safety, the surgeon may recommend splitting this surgical plan into 2 separate stages.`,
+                alertaSeguridad: (hrs) => `Important notice: Estimated operating time is ${hrs} hours. Please be aware that the duration may vary by approximately 1 hour, depending on the complexity of the procedures.`,
                 avisoLegal: (tc) => `MEDICAL & INFORMATIONAL DISCLAIMER: Amounts shown in this quote are preliminary estimates converted to US Dollars (USD) at an exchange rate of $${tc.toFixed(2)} MXN per USD, and may vary based on in-person clinical evaluation, patient anatomy, pre-operative tests, hospital selection, specific medical supplies, and required anesthesia.\nLocation: Hospital Innovare • Av. Verona 7412, Villa Verona, 45136 Zapopan, Jal., Mexico | IG: @dr.carlosabundis`,
                 prefijoArchivo: "Quote"
             }
@@ -637,25 +630,21 @@
             const horasTotales = procedimientos.reduce((acc, p) => acc + p.horas, 0);
             const subtotalExtras = extras.reduce((acc, e) => acc + e.precio, 0);
 
-            // Descuento 10% por 2 o más cirugías
-            const descCombinado = procedimientos.length >= 2 ? subtotalProc * 0.10 : 0;
-            const basePostCombinado = subtotalProc - descCombinado;
-
-            // Promoción adicional
+            // Promoción manipulable (% o monto fijo)
             let descPromo = 0;
             let etiquetaPromo = "";
             let tipoPromoClave = "none";
             if (tipoPromo === "Porcentaje (%)" && valorPromo > 0) {
-                descPromo = basePostCombinado * (Math.min(valorPromo, 100) / 100);
+                descPromo = subtotalProc * (Math.min(valorPromo, 100) / 100);
                 etiquetaPromo = `(${valorPromo}%)`;
                 tipoPromoClave = "pct";
             } else if (tipoPromo === "Monto fijo ($ MXN)" && valorPromo > 0) {
-                descPromo = Math.min(valorPromo, basePostCombinado);
+                descPromo = Math.min(valorPromo, subtotalProc);
                 etiquetaPromo = "(Monto fijo)";
                 tipoPromoClave = "fixed";
             }
 
-            const totalEstimado = (basePostCombinado - descPromo) + subtotalExtras + costoHospital;
+            const totalEstimado = (subtotalProc - descPromo) + subtotalExtras + costoHospital;
             const rangoMin = totalEstimado * 0.92;
             const rangoMax = totalEstimado * 1.08;
 
@@ -699,14 +688,6 @@
             }
 
             document.getElementById("res-subtotal-proc").textContent = `${formatoMoneda(subtotalProc)} MXN`;
-
-            const boxComb = document.getElementById("box-desc-combinado");
-            if (descCombinado > 0) {
-                boxComb.classList.remove("hidden");
-                document.getElementById("res-desc-combinado").textContent = `-${formatoMoneda(descCombinado)} MXN`;
-            } else {
-                boxComb.classList.add("hidden");
-            }
 
             const boxPromo = document.getElementById("box-desc-promo");
             if (descPromo > 0) {
@@ -760,7 +741,7 @@
             datosActuales = {
                 ejecutivo, paciente, perfil, telefono, fecha: fechaHoyStr, vigencia: vigenciaStr,
                 hospital: hospital || "Hospital Innovare", horas: horasTotales, procedimientos, extras,
-                subtotalProc, descCombinado, descPromo, etiquetaPromo, tipoPromoClave, valorPromo,
+                subtotalProc, descPromo, etiquetaPromo, tipoPromoClave, valorPromo,
                 subtotalExtras, costoHospital, esRango, totalEstimado, rangoMin, rangoMax, tipoCambio
             };
         }
@@ -920,14 +901,6 @@
             doc.text(t.subProc, 152, y, { align: "right" });
             doc.text(`${formatoMoneda(conv(d.subtotalProc))} ${mon}`, 195, y, { align: "right" });
 
-            if (d.descCombinado > 0) {
-                y += 6;
-                doc.setTextColor(21, 128, 61);
-                doc.text(t.descComb, 152, y, { align: "right" });
-                doc.text(`-${formatoMoneda(conv(d.descCombinado))} ${mon}`, 195, y, { align: "right" });
-                doc.setTextColor(30, 41, 59);
-            }
-
             if (d.descPromo > 0) {
                 y += 6;
                 doc.setTextColor(21, 128, 61);
@@ -1023,7 +996,6 @@
                 });
             }
 
-            if (d.descCombinado > 0) texto += `\n🎉 ${t.descComb} -${formatoMoneda(conv(d.descCombinado))} ${mon}`;
             if (d.descPromo > 0) {
                 const etiq = d.tipoPromoClave === "fixed" ? t.promoMontoFijo : d.etiquetaPromo;
                 texto += `\n🏷️ ${t.descPromo} ${etiq}: -${formatoMoneda(conv(d.descPromo))} ${mon}`;
