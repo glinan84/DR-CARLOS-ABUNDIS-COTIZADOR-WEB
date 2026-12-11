@@ -958,7 +958,29 @@
                 ? `${t.prefijoArchivo}_${d.paciente.replace(/\s+/g, "_")}_${mon}.pdf`
                 : `${t.prefijoArchivo}_DrCarlosAbundis_${mon}_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.pdf`;
 
-            doc.save(nombreArchivo);
+            // Detectar si corre como App Nativa (Capacitor) o en navegador web
+            if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+                const { Filesystem } = window.Capacitor.Plugins;
+                const { Share } = window.Capacitor.Plugins;
+                const pdfBase64 = doc.output("datauristring").split(",")[1];
+
+                Filesystem.writeFile({
+                    path: nombreArchivo,
+                    data: pdfBase64,
+                    directory: "CACHE"
+                }).then((resultado) => {
+                    return Share.share({
+                        title: nombreArchivo,
+                        text: `Cotización Dr. Carlos Abundis - ${d.paciente || "Paciente"}`,
+                        url: resultado.uri,
+                        dialogTitle: "Enviar o guardar cotización PDF"
+                    });
+                }).catch((err) => {
+                    alert("Error al generar el PDF en el dispositivo: " + err.message);
+                });
+            } else {
+                doc.save(nombreArchivo);
+            }
         }
 
         // ==========================================
